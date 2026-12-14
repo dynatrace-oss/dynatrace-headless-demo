@@ -1,117 +1,72 @@
-# Repository Template
+# Dynatrace headless demo
 
-This template is the starting point for new repositories in the `dynatrace-oss` organization.
+One agent skill that lets a coding agent run the Dynatrace on-call SRE demos on a demo tenant, with
+[dtctl](https://github.com/dynatrace-oss/dtctl) as its only link to Dynatrace.
 
-Creating a repository in `dynatrace-oss` establishes an ongoing ownership, maintenance, and lifecycle commitment. Before a repository is published or actively used, the owning team must confirm that the repository has clear ownership, appropriate documentation, and the minimum required governance and automation in place.
+It is for Dynatrace sales engineers and anyone else who has dtctl connected to a demo tenant and wants to show
+or try the demos from VS Code, a terminal or another coding agent, without cloning a repository.
 
-## Purpose
+## What it does
 
-Use this template when creating a new repository that will live in `dynatrace-oss`.
+The demos are real incidents on the demo tenant (a payment failure, missing product images, a Lambda that lost a
+permission, a Kubernetes slowdown) and a Kubernetes tour. They are written as Dynatrace Assist skills and live on the
+tenant as documents. You explore an incident together with the agent, or have it walk you through one.
 
-This template provides a baseline structure for:
-- repository documentation
-- contribution guidance
-- community health files
-- basic automation
-- ownership and maintenance expectations
+This repository holds only the thin skill that tells your agent how to run them:
 
-## Required actions after repository creation
+- fetch the demo skills from the tenant with `dtctl get documents`
+- run their queries with `dtctl query`
+- stay read-only, and stop if the dtctl context is not set to `readonly`
 
-After creating a repository from this template, the owning team must complete the following before the repository is considered ready for active use or publication:
+No scenario, query, tenant ID or account detail is stored here. Your agent always runs what is deployed on the
+tenant, which is the same text the in-product Assist demo runs.
 
-### 1. Replace placeholder content
-Update this README to describe:
-- what the repository contains
-- who it is for
-- how it should be used
-- how contributors can get started
-- any important limitations, prerequisites, or support boundaries
+## Prerequisites
 
-### 2. Confirm repository ownership
-Each repository must have:
-- a primary maintainer, DRI, or owning team
-- a documented support model
-- a `CODEOWNERS` file that reflects the responsible team or maintainers
+- A coding agent that supports [Agent Skills](https://agentskills.io), for example Claude Code, GitHub Copilot in
+  VS Code, Codex or OpenCode.
+- dtctl, logged in with `dtctl auth login`.
+- A dtctl context for a demo tenant (Playground or demo-live), set to read-only:
 
-Ownership must remain current over time. Repositories without durable ownership may be subject to review, restriction, or archival.
+  ```bash
+  dtctl config set-context <context-name> --safety-level readonly
+  ```
 
-### 3. Review inherited community health files
-Some community health files may be inherited from organization defaults. The owning team is responsible for reviewing them and deciding whether repository-specific versions are needed.
+- The demo skills deployed on that tenant. The Playground gets updates with each release of the Dynatrace use case
+  guides app, so it can run an older version of the demos than demo-live.
 
-At minimum, review:
-- `CONTRIBUTING.md`
-- `CODE_OF_CONDUCT.md`
-- `SECURITY.md`
-- `SUPPORT.md`
+## Install
 
-If the repository has different contribution, security, or support expectations than the organization defaults, add repository-specific versions.
+```bash
+npx skills add dynatrace-oss/dynatrace-headless-demo
+```
 
-### 4. Confirm licensing
-Each repository must include the correct license for its contents. Do not assume the default is always appropriate. Confirm the intended license before publishing. More information on licensing can be found [here](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository).
+Or copy the folder `skills/running-dynatrace-demos` into your agent's skills folder, for example
+`~/.agents/skills/`.
 
-### 5. Add or validate baseline automation
-At minimum, the repository should include automation appropriate to its contents. This usually includes:
-- Markdown linting
-- validation for configuration files where applicable
-- dependency update automation
-- any language-specific test or lint workflows needed for the project
+## Use
 
-### 6. Validate publication readiness
-Before making a repository public, confirm that:
-- the repository has a clear purpose
-- ownership is defined
-- required documentation is present
-- the support model is clear
-- secrets are not present
-- branch protection and review expectations are in place where needed
+Open your agent in any folder and ask for a demo:
 
-## Publication and support expectations
+```text
+Run a Dynatrace demo for me.
+```
 
-Repositories in `dynatrace-oss` are not automatically considered commercially supported products.
+The agent opens with what is live on the tenant and asks which incident to take first.
+You can also name one, ask to be walked through it, or ask for the Kubernetes tour.
 
-Unless explicitly stated otherwise, maintainers should make support expectations clear in the repository documentation. If a project is community-supported, experimental, internal-only, or provided without official product support, that should be stated plainly in the README and/or `SUPPORT.md`.
+## Limits
 
-Example language:
+- Read-only. The skill never changes anything on the tenant.
+- It needs your own access: each person signs in with their own `dtctl auth login`.
+- Cloud costs are not part of the demos. Assist's own cost analysis answers those questions.
+- Large playbook files are fetched one at a time, so the first answer takes a few seconds longer than in Assist.
 
-> This project is open source and maintained by Dynatrace contributors. It is not covered by standard Dynatrace commercial support unless explicitly stated otherwise.
+## Support
 
-## Minimum recommended repository contents
+This repository is maintained on a best-effort basis and is not covered by standard Dynatrace commercial support.
+See [SUPPORT.md](SUPPORT.md).
 
-The following should usually be present in each repository:
+## License
 
-- `README.md`
-- `LICENSE`
-- `CODEOWNERS`
-- `CONTRIBUTING.md` or inherited equivalent
-- `SECURITY.md` or inherited equivalent
-- `SUPPORT.md` or inherited equivalent
-- `AGENTS.md` or inherited equivalent 
-- issue templates
-- pull request template
-- baseline CI workflows
-
-## Repository lifecycle
-
-Creating a repository is the beginning of a lifecycle, not a one-time setup step. Repository owners are expected to maintain the repository over time, including:
-- keeping ownership information current
-- reviewing dependency and automation health
-- responding to contribution and support signals as appropriate
-- archiving or transferring the repository when it is no longer actively maintained or no longer belongs in the organization
-
-## AI assistant guidance
-
-This repository includes repository-level guidance for AI coding assistants:
-
-- `AGENTS.md` provides repository expectations and review guidance for agent-based coding tools
-- `.github/copilot-instructions.md` provides repository-wide instructions for GitHub Copilot
-
-## Repository Exemplars
-
-Looking for some inspiration? Here are a few Dynatrace Open Source repo examples:
-- (https://github.com/dynatrace-oss/dynatrace-managed-mcp)
-- (https://github.com/dynatrace-oss/hash4j)
-- (https://github.com/dynatrace-oss/kimera)
-
-## Questions
-
-For questions about repository setup, lifecycle expectations, or placement in `dynatrace-oss`, head to [Open Source Hub](https://github.com/dynatrace-oss/Open-Source-Hub)
+Apache License 2.0, see [LICENSE](LICENSE).

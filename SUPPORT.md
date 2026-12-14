@@ -2,16 +2,16 @@
 
 ## Support model
 
-Describe how this repository is supported.
+This repository is maintained by its owning team on a best-effort basis, for sales engineers and other Dynatrace users who run the demos from a coding agent.
+It is not covered by standard Dynatrace commercial support.
 
-Examples:
-- Community-supported by maintainers on a best-effort basis
-- Maintained by the owning team for internal or strategic use
-- Experimental project with limited support
+The demos themselves are Dynatrace Assist skills deployed on the demo tenants.
+Problems with the demo content, such as a wrong figure or a broken query, belong to the team that owns those skills, not to this repository.
 
 ## How to get help
 
 Please use GitHub Issues for:
+
 - bug reports
 - feature requests
 - general questions related to this repository

@@ -1,0 +1,8 @@
+config:
+  default: true
+  # Prose is written one sentence per line, so line length is not checked.
+  MD013: false
+
+# The files under .github come from the dynatrace-oss repository template and are kept as supplied.
+ignores:
+  - ".github/**/*.md"

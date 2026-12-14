@@ -21,28 +21,79 @@ This repository holds only the thin skill that tells your agent how to run them:
 No scenario, query, tenant ID or account detail is stored here. Your agent always runs what is deployed on the
 tenant, which is the same text the in-product Assist demo runs.
 
-## Prerequisites
+## Set up
 
-- A coding agent that supports [Agent Skills](https://agentskills.io), for example Claude Code, GitHub Copilot in
-  VS Code, Codex or OpenCode.
-- dtctl, logged in with `dtctl auth login`.
-- A dtctl context for a demo tenant (Playground or demo-live), set to read-only:
+You need a coding agent that supports [Agent Skills](https://agentskills.io), for example Claude Code, GitHub Copilot
+in VS Code, Codex or OpenCode. Then three steps, once.
 
-  ```bash
-  dtctl config set-context <context-name> --safety-level readonly
-  ```
+### 1. Install dtctl
 
-- The demo skills deployed on that tenant. The Playground gets updates with each release of the Dynatrace use case
-  guides app, so it can run an older version of the demos than demo-live.
+Pick the command for your system.
+The [dtctl installation guide](https://github.com/dynatrace-oss/dtctl/blob/main/docs/INSTALLATION.md) covers other options.
 
-## Install
+On macOS with Homebrew:
+
+```bash
+brew install dynatrace-oss/tap/dtctl
+```
+
+On macOS or Linux with the install script:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/dynatrace-oss/dtctl/main/install.sh | sh
+```
+
+On Windows in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/dynatrace-oss/dtctl/main/install.ps1 | iex
+```
+
+Then open a new terminal and check that `dtctl version` prints a version.
+
+### 2. Connect dtctl to a demo tenant
+
+To use the Dynatrace Playground, which needs a free Playground account ([sign up](https://www.dynatrace.com/signup/playground/)):
+
+```bash
+dtctl auth login --context playground --environment "https://playground.apps.dynatrace.com"
+```
+
+A browser window opens for your Dynatrace sign-in. After you sign in, dtctl stores the login, so you do not paste a token.
+If the browser ends on a "can't connect" page (this can happen in containers and remote setups), copy that page's URL into the terminal prompt that dtctl shows.
+
+For another demo tenant, use its URL instead of the Playground URL and pick a context name of your own.
+
+Then make the context read-only, which the skill requires, and check the connection:
+
+```bash
+dtctl config set-context playground --safety-level readonly
+dtctl doctor
+dtctl config get-contexts
+```
+
+The last command should list your context with a `*` in the `Current` column and the safety level `readonly`.
+If you have several contexts, switch with `dtctl config use-context playground`.
+
+### 3. Install the skill
 
 ```bash
 npx skills add dynatrace-oss/dynatrace-headless-demo
 ```
 
-Or copy the folder `skills/running-dynatrace-demos` into your agent's skills folder, for example
-`~/.agents/skills/`.
+Or copy the folder `skills/running-dynatrace-demos` from this repository into your agent's skills folder.
+For Claude Code that is `~/.claude/skills/`, for example in PowerShell:
+
+```powershell
+Copy-Item -Recurse skills\running-dynatrace-demos $env:USERPROFILE\.claude\skills\
+```
+
+Other agents read a different folder, or the cross-agent `~/.agents/skills/`.
+Check your agent's documentation for the right one.
+Start a new session afterwards, because a running session does not pick up new skills.
+
+The demo skills must also be deployed on the tenant you connected to.
+The Playground gets updates with each release of the Dynatrace use case guides app, so it can run an older version of the demos than a showcase tenant.
 
 ## Use
 
@@ -54,6 +105,20 @@ Run a Dynatrace demo for me.
 
 The agent opens with what is live on the tenant and asks which incident to take first.
 You can also name one, ask to be walked through it, or ask for the Kubernetes tour.
+
+## Troubleshooting
+
+- **The survey is empty, or it says the environment looks clean.**
+  On Windows, make sure the agent runs commands in Bash (Git Bash or WSL), not Windows PowerShell 5.1, which strips the double quotes inside DQL.
+  Nothing is wrong with the tenant in that case.
+- **It says the context allows writes.**
+  Run `dtctl config set-context <name> --safety-level readonly`, using the context name from `dtctl config get-contexts`.
+- **It says your login expired.**
+  Run `dtctl auth login` again for the same context.
+- **It says the demo is not deployed on this tenant.**
+  The tenant does not have the demo skills. Try another tenant, or ask the owners of the demo skills.
+- **The agent does not offer the skill.**
+  Check that the folder is `running-dynatrace-demos` with a `SKILL.md` inside it, and start a new session.
 
 ## Limits
 

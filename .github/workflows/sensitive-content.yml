@@ -15,7 +15,8 @@ jobs:
 
       - name: Fail on tenant hosts, email addresses and account IDs
         run: |
-          pattern='[a-z0-9]{8}\.(apps|dev\.apps)\.dynatrace(labs)?\.com|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|\b[0-9]{12}\b'
+          # A tenant host has an 8-character ID at a word boundary, so the public Playground host does not match.
+          pattern='(^|[^a-z0-9])[a-z0-9]{8}\.(apps|dev\.apps)\.dynatrace(labs)?\.com|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|\b[0-9]{12}\b'
           if git grep -nIE "$pattern" -- . ':!LICENSE' ':!.github/workflows'; then
             echo "A tenant host, an email address or a 12-digit number is in the repository. The skill reads the tenant from the user's dtctl context and must not name one."
             exit 1

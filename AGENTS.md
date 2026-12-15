@@ -25,6 +25,12 @@ the demo skills from the tenant and run a query. It must stay that way.
 - Follow the Agent Skills layout: the folder name equals the frontmatter `name`, the description says what the
   skill does and when to use it and stays under 1024 characters, and `SKILL.md` stays short.
 
+## The Codespace
+
+`.devcontainer/` and `opencode.json` set up the Codespace path: OpenCode, dtctl, a read-only Playground context and the
+skill copied from this checkout. They must not name any tenant other than the public Playground, and must not install
+a second copy of the skill. Other tenants are documented in the README with a placeholder URL.
+
 ## Repository expectations
 
 - Keep changes simple, explicit and easy to review, in small pull requests.

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permission": {
+    "bash": {
+      "*": "ask",
+      "dtctl *": "allow",
+      "sed -n *": "allow",
+      "mktemp*": "allow",
+      "dtctl apply*": "deny",
+      "dtctl create*": "deny",
+      "dtctl edit*": "deny",
+      "dtctl delete*": "deny",
+      "dtctl restore*": "deny",
+      "dtctl exec workflow*": "deny",
+      "dtctl exec analyzer*": "deny",
+      "dtctl auth logout*": "deny",
+      "curl *": "deny"
+    },
+    "edit": "deny",
+    "webfetch": "deny",
+    "websearch": "deny"
+  }
+}
